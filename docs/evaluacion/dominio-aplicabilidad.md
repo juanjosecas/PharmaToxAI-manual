@@ -159,3 +159,14 @@ from pharmatoxai.visualization import plot_applicability_domain
 ~~~
 
 La función dibuja líneas horizontales en ±3 residuos estandarizados y, si no se pasa `leverage_threshold`, usa (3\overline h). La elección de leverage, normalización de residuos y umbral requiere justificación específica del modelo.
+
+## Ejemplo: AD sobre embeddings GNN
+
+~~~python
+model.fit_ad(X_train, n_components=0.95)
+flags = model.predict_ad(X_test)
+print(flags.head())
+print(flags.select_dtypes(include="bool").mean())
+~~~
+
+Usar exclusivamente las filas de entrenamiento efectivas para calibrar. Las fracciones booleanas dependen de la semántica de cada flag. Complementar con similitud química y error externo; no interpretar AD como intervalo de predicción. Véase [GNN](../tutoriales/05-qsar-gnn.md).
