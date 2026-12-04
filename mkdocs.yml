@@ -77,6 +77,8 @@ nav:
       - Preparación molecular (Bloque A): tutoriales/02-preparacion-molecular.md
       - Entrenamiento y validación (Bloque B): tutoriales/03-modelado-validacion.md
       - Persistencia e inferencia (Bloque C): tutoriales/04-persistencia-inferencia-qmrf.md
+      - QSAR con grafos (PyG): tutoriales/05-qsar-gnn.md
+      - Evidencia regulatoria: tutoriales/08-evidencia-regulatoria.md
   - Referencia:
       - Bibliografía: referencia/bibliografia.md
       - Fuentes del código: referencia/fuentes-del-codigo.md
