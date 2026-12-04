@@ -45,3 +45,20 @@ np.testing.assert_allclose(before, after, rtol=1e-8, atol=1e-10)
 Registrar checksum de los artefactos, commit Git, versiones de RDKit/scikit-learn y fecha de entrenamiento. No guardar datasets confidenciales o credenciales dentro de paquetes destinados a distribución. El código actual guarda por defecto matrices `X/y` junto con el modelo.
 
 **Fuente:** [model_persistence.py](https://github.com/juanjosecas/PharmaToxAI/blob/main/src/pharmatoxai/model_persistence.py) y [guía](https://github.com/juanjosecas/PharmaToxAI/blob/main/docs/model_persistence.md).
+
+## Ejemplo: manifiesto de integridad
+
+~~~python
+import json
+from pathlib import Path
+from pharmatoxai.reporting_evidence import artifact_manifest
+
+root = Path("outputs/models/baseline_rf")
+manifest = artifact_manifest(root)
+Path("baseline_rf_manifest.json").write_text(
+    json.dumps(manifest, indent=2), encoding="utf-8"
+)
+assert manifest == artifact_manifest(root)
+~~~
+
+Guardar el manifiesto fuera del directorio inventariado. SHA-256 detecta cambios respecto de una referencia confiable; no acredita autenticidad. Para GNN se usa joblib con pesos CPU; ONNX no está soportado. Véase [tutorial GNN](../tutoriales/05-qsar-gnn.md).

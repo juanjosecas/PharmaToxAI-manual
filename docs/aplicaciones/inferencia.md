@@ -46,3 +46,17 @@ Esta prueba de esquema es necesaria pero no suficiente: dos Morgan fingerprints 
 La inferencia debe informar predicción, unidad, versión del modelo, estado del dominio de aplicabilidad e incertidumbre cuando esté calibrada. No estimar nuevas estadísticas de imputación con moléculas de consulta.
 
 **Fuente:** [inference.py](https://github.com/juanjosecas/PharmaToxAI/blob/main/src/pharmatoxai/inference.py).
+
+## Ejemplo: inferencia GNN desde SMILES curados
+
+~~~python
+import pandas as pd
+from pharmatoxai.inference import batch_predict
+
+# Ejemplo de entrada; aplicar antes la política de curación del modelo.
+queries = pd.DataFrame({"SMILES": ["CCO", "CC(=O)O"]})
+predictions = batch_predict("saved_models/gine", [queries])
+print(predictions)
+~~~
+
+Requiere el modelo del [tutorial GNN](../tutoriales/05-qsar-gnn.md). Mantener identificadores de consulta, comprobar cardinalidad y evaluar AD con el estimador recuperado. No usar esta representación para modelos tabulares.

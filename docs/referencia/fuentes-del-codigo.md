@@ -33,3 +33,13 @@ Cada módulo del manual debería incluir:
 6. Versión o commit utilizado para verificar el procedimiento.
 
 Los archivos del manual permanecen independientes entre sí para poder editarlos, revisarlos y publicarlos por partes. Los capítulos pendientes no se presentarán como documentación finalizada.
+
+## Sincronización del 2 de diciembre de 2026
+
+Revisión fuente: [a5d4a3e](https://github.com/juanjosecas/PharmaToxAI/commit/a5d4a3ecc6abb9a5aca6e62958e14054c306acfa), versión de desarrollo 0.4.0a1.
+
+- [GNN nativa](https://github.com/juanjosecas/PharmaToxAI/blob/a5d4a3ecc6abb9a5aca6e62958e14054c306acfa/docs/pyg_integration.md).
+- [Evidencia regulatoria](https://github.com/juanjosecas/PharmaToxAI/blob/a5d4a3ecc6abb9a5aca6e62958e14054c306acfa/src/pharmatoxai/reporting_evidence.py).
+- [Generador QMRF](https://github.com/juanjosecas/PharmaToxAI/blob/a5d4a3ecc6abb9a5aca6e62958e14054c306acfa/src/pharmatoxai/generate_qmrf.py).
+
+Los ejemplos nuevos fueron contrastados estáticamente; ejecución pendiente.

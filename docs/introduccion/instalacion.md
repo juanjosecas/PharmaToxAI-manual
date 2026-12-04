@@ -263,3 +263,16 @@ Registrar también dataset, identificadores, particiones train/validation/test, 
 - [Miniforge](https://conda-forge.org/download/).
 - [Conda: entornos](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html).
 - [Conda: gestión de paquetes](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-pkgs.html).
+
+## Extras para grafos e informes (0.4.0a1)
+
+Desde el clon del código fuente:
+
+~~~bash
+git checkout a5d4a3ecc6abb9a5aca6e62958e14054c306acfa
+python -m pip install -e '.[pyg,reports]'
+python -m pip check
+python -c "import torch, torch_geometric, docx; print(torch.__version__, torch_geometric.__version__, torch.cuda.is_available())"
+~~~
+
+PyG requiere torch-geometric >=2.5 según setup.py. La revisión es de desarrollo; consultar el [tutorial GNN](../tutoriales/05-qsar-gnn.md).
