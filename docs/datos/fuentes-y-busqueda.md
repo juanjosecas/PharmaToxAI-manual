@@ -204,3 +204,40 @@ if fig is not None:
 ~~~
 
 La representación 2D no valida identidad química: verificar correspondencia con CID, CHEMBL ID, estereoquímica y sal antes de interpretar la imagen.
+
+## Ejemplos adicionales: conservar descargas y auditar identidad
+
+Corregir la asignación del ejemplo TDC anterior: el objeto se llama ames.
+
+~~~python
+from pathlib import Path
+from pharmatoxai.database_download import fetch_tdc_dataset
+out = Path("data/raw")
+out.mkdir(parents=True, exist_ok=True)
+for name in ["ames", "caco2_wang"]:
+    data = fetch_tdc_dataset(name)
+    print(name, data.shape, data.isna().sum())
+    data.to_csv(out / f"tdc_{name}.csv", index=False)
+~~~
+
+Ames es clasificación y Caco-2 regresión; comprobar definición, escala y unidades en los metadatos originales.
+
+~~~python
+from pharmatoxai.database_download import fetch_pubchem_compound_properties
+queries = ["aspirin", "caffeine", "acetaminophen"]
+props = fetch_pubchem_compound_properties(queries, namespace="name",
+    properties=["MolecularWeight", "XLogP", "TPSA"], request_delay=0.3)
+print(props.groupby("_query")["CID"].nunique())
+print("Sin respuesta:", set(queries) - set(props["_query"]))
+props.to_csv(out / "pubchem_properties.csv", index=False)
+~~~
+
+Para ChEMBL, continuar con ic50 del ejemplo anterior tras seleccionar protocolos compatibles:
+
+~~~python
+print(ic50.groupby("assay_chembl_id").size())
+print(ic50["standard_units"].value_counts(dropna=False))
+ic50.to_csv(out / "chembl_ic50.csv", index=False)
+~~~
+
+Conservar actividades individuales, IDs de ensayo y censura en la descarga original. No agregar replicados de ensayos incompatibles.
