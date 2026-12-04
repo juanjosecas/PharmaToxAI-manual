@@ -64,3 +64,62 @@ Comparar contra MSE usando idénticas particiones y semillas. El umbral 0.8 es i
 ## Limitaciones
 
 Regresión de un target, épocas fijas, validación externa. Sin clasificación, early stopping interno, tuning integrado, descriptores híbridos, AD químico ni ONNX. Los ejemplos se contrastaron con la documentación fuente; su ejecución y los tests PyG quedan pendientes.
+
+## Métricas específicas de activity cliffs
+
+Ejemplo independiente de la API ACA: definir pares exclusivamente por estructura y actividad experimental del test, con umbrales fijados antes de evaluar. Para pIC50, una diferencia de 1 equivale a un factor diez en IC50.
+
+~~~python
+import numpy as np
+from rdkit import Chem, DataStructs
+from rdkit.Chem import rdFingerprintGenerator
+
+gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+fps = [gen.GetFingerprint(Chem.MolFromSmiles(s)) for s in X_test.SMILES]
+y = np.asarray(y_test).ravel()
+pred = np.asarray(model.predict(X_test)).ravel()
+pairs = []
+for i in range(1, len(fps)):
+    sims = DataStructs.BulkTanimotoSimilarity(fps[i], fps[:i])
+    for j, sim in enumerate(sims):
+        if sim >= 0.8 and abs(y[i]-y[j]) >= 1.0:
+            pairs.append((i, j))
+if pairs:
+    i, j = np.asarray(pairs).T
+    members = np.unique(np.r_[i, j])
+    print("N pares:", len(i), "N moléculas:", len(members))
+    print("RMSE cliff:", np.sqrt(np.mean((pred[members]-y[members])**2)))
+    print("MAE diferencia:", np.mean(abs((pred[i]-pred[j])-(y[i]-y[j]))))
+    print("Concordancia dirección:", np.mean(np.sign(pred[i]-pred[j]) == np.sign(y[i]-y[j])))
+else:
+    print("Sin pares elegibles: métricas indefinidas")
+~~~
+
+Usar SMILES válidos y targets finitos. Coste cuadrático; limitar a datasets pequeños o implementar búsqueda de vecinos. Los pares comparten moléculas y no son independientes. No ajustar los umbrales mirando las métricas de test.
+
+## Visualización de interpretabilidad latente
+
+~~~python
+import shap
+import matplotlib.pyplot as plt
+latent_shap = explain_with_shap(model, X_train, X_test)
+shap.plots.bar(latent_shap, max_display=15, show=False)
+plt.tight_layout()
+plt.show()
+~~~
+
+Las barras representan dimensiones aprendidas, no fragmentos químicos. Para atribución atómica, inspeccionar la estructura devuelta por explain_atoms antes de mapear valores a índices RDKit:
+
+~~~python
+from rdkit.Chem import Draw
+from rdkit import Chem
+s = X_test.SMILES.iloc[0]
+explanation = model.explain_atoms(s)
+print(explanation)
+mol = Chem.MolFromSmiles(s)
+for atom in mol.GetAtoms():
+    atom.SetProp("atomNote", str(atom.GetIdx()))
+Draw.MolToImage(mol, size=(500, 350)).save("atom_indices.png")
+~~~
+
+Verificar correspondencia entre índices del grafo y molécula dibujada; la imagen muestra índices, no atribuciones. Registrar baseline y error de completitud.

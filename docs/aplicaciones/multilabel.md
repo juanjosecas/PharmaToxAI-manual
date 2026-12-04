@@ -68,3 +68,19 @@ plt.show()
 ~~~
 
 Este bloque supone etiquetas binarias 0/1 completas, como exige actualmente `train_qsar_multilabel`.
+
+## Ejemplo: auditoría de etiquetas parcialmente observadas
+
+~~~python
+import pandas as pd
+audit = pd.DataFrame({"observed": y_train.notna().sum(),
+                      "missing": y_train.isna().sum(),
+                      "positives": y_train.eq(1).sum()})
+print(audit)
+complete = y_train.notna().all(axis=1)
+X_complete, y_complete = X_train.loc[complete], y_train.loc[complete]
+print("Retención:", complete.mean())
+print(y_complete.nunique())
+~~~
+
+El análisis de casos completos puede sesgar la población. Aplicarlo únicamente si se justifica y hay variación por etiqueta; si no, entrenar modelos por endpoint usando sus observaciones disponibles. Mantener asignaciones moleculares comunes entre tareas.

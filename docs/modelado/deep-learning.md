@@ -152,3 +152,30 @@ aca = train_gnn_regression(
 ~~~
 
 Comparar sobre validación separada antes de elegir una variante; reservar test final. GINE nativa es experimental y solo admite regresión de un target, sin early stopping interno. Véase [pipeline completo](../tutoriales/05-qsar-gnn.md).
+
+## Comparación de backends sobre una partición común
+
+Usar X_train/X_test numéricos y G_train/G_test con SMILES, índices idénticos y mismos targets. Ejemplo de comparación fija, sin tuning sobre test.
+
+~~~python
+import pandas as pd
+from sklearn.metrics import mean_absolute_error
+from pharmatoxai.training import train_qsar_regression
+from pharmatoxai.nn_training import train_nn_regression, train_gnn_regression
+
+assert X_train.index.equals(G_train.index)
+assert X_test.index.equals(G_test.index)
+rf = train_qsar_regression(X_train, y_train, model_type="random_forest",
+    tune=False, run_rfe=False, random_state=42, n_jobs=1)["model"]
+mlp = train_nn_regression(X_train, y_train, epochs=40, random_state=42)["model"]
+gine = train_gnn_regression(G_train, y_train, epochs=40, random_state=42)["model"]
+deepchem = train_qsar_regression(G_train, y_train, model_type="dmpnn",
+    tune=False, run_rfe=False, random_state=42)["model"]
+rows = []
+for name, model, X in [("RF", rf, X_test), ("MLP", mlp, X_test),
+                       ("GINE", gine, G_test), ("D-MPNN", deepchem, G_test)]:
+    rows.append({"model": name, "MAE": mean_absolute_error(y_test, model.predict(X))})
+print(pd.DataFrame(rows))
+~~~
+
+Instalar backends opcionales en entornos compatibles y registrar fallos por separado. La comparación incluye diferencias de representación y presupuesto de ajuste. La validación interna aleatoria de MLP debe sustituirse por grupos cuando el objetivo sea extrapolación estructural. Verificar interfaces de predicción antes de ejecutar el benchmark completo.

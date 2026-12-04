@@ -58,3 +58,25 @@ Con `keep_failed=True` se preservan filas y causas de errores; por defecto puede
 La generación de geometrías y cálculos xTB puede ser costosa: limitar el ejemplo inicial y registrar semilla del generador 3D, entorno, hilos y rutas. Las propiedades QM no son automáticamente comparables entre estados de protonación o multiplicidades distintos.
 
 **Fuente:** [qm_featurization.py](https://github.com/juanjosecas/PharmaToxAI/blob/main/src/pharmatoxai/qm_featurization.py) y [documentación](https://github.com/juanjosecas/PharmaToxAI/blob/main/docs/qm_featurization.md).
+
+## Ejemplo: estados de carga explícitos y checkpoints
+
+~~~python
+import pandas as pd
+from pathlib import Path
+from pharmatoxai.qm_featurization import calculate_xtb_features_dataframe
+
+Path("outputs").mkdir(exist_ok=True)
+molecules = pd.DataFrame({"SMILES": ["CC(=O)O", "CC(=O)[O-]"],
+                          "charge": [0, -1], "uhf": [0, 0]})
+result = calculate_xtb_features_dataframe(
+    molecules, charge_col="charge", uhf_col="uhf",
+    work_root="outputs/xtb_states", gfn_level=2, do_opt=True,
+    n_threads=2, keep_failed=True, save_every=1,
+    partial_output="outputs/xtb_partial.csv",
+)
+print(result.filter(regex="xtb_status|xtb_error"))
+result.to_csv("outputs/xtb_states.csv", index=False)
+~~~
+
+Ácido acético y acetato son especies diferentes, no replicados. No comparar energías totales directamente como energía de desprotonación sin ciclo termodinámico, referencia del protón y solvatación. El checkpoint no implica reanudación automática.
