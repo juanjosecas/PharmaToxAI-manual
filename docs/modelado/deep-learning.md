@@ -135,3 +135,20 @@ if history and "train_loss" in history:
 ~~~
 
 Si el historial está guardado en otra clave de la versión instalada, inspeccionar `artifact.keys()` y pasar el diccionario que contenga las series por época. La pérdida de validación interna tiene las limitaciones de preprocesamiento señaladas en este capítulo.
+
+## GNN nativa: comparación con MSE
+
+Con X_train como DataFrame de SMILES curados y y_train alineado, entrenar dos variantes sobre la misma partición de desarrollo:
+
+~~~python
+from pharmatoxai.nn_training import train_gnn_regression
+
+baseline = train_gnn_regression(X_train, y_train, epochs=40, random_state=42)
+aca = train_gnn_regression(
+    X_train, y_train, epochs=40, random_state=42,
+    loss="aca", aca_config={"structural": True, "similarity_threshold": 0.8},
+    batch_strategy="analogue",
+)
+~~~
+
+Comparar sobre validación separada antes de elegir una variante; reservar test final. GINE nativa es experimental y solo admite regresión de un target, sin early stopping interno. Véase [pipeline completo](../tutoriales/05-qsar-gnn.md).
