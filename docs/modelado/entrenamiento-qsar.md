@@ -201,3 +201,34 @@ from pharmatoxai.visualization import plot_model_comparison_heatmap
 ~~~
 
 La importancia de árboles no es una estimación causal; puede distribuirse arbitrariamente entre descriptores correlacionados.
+
+## Ejemplos adicionales: baseline y métricas externas
+
+~~~python
+from sklearn.dummy import DummyRegressor
+from sklearn.metrics import mean_absolute_error, r2_score
+from pharmatoxai.training import train_qsar_regression
+
+dummy = DummyRegressor(strategy="median").fit(X_train, y_train)
+for name, estimator in [
+    ("median", dummy),
+    ("RF", train_qsar_regression(X_train, y_train, model_type="random_forest",
+        tune=False, run_rfe=False, random_state=42, n_jobs=1)["model"]),
+]:
+    pred = estimator.predict(X_test)
+    print(name, mean_absolute_error(y_test, pred), r2_score(y_test, pred))
+~~~
+
+Para un experimento binario separado con etiquetas 0/1, usar el clasificador del capítulo y un umbral previamente fijado:
+
+~~~python
+import numpy as np
+from sklearn.metrics import balanced_accuracy_score, average_precision_score, matthews_corrcoef
+pos = np.flatnonzero(model.classes_ == 1).item()
+p = model.predict_proba(X_test)[:, pos]
+pred = (p >= 0.5).astype(int)
+print(balanced_accuracy_score(y_test, pred), average_precision_score(y_test, p),
+      matthews_corrcoef(y_test, pred))
+~~~
+
+Este segundo bloque requiere que model sea el clasificador, no el regresor anterior. El umbral 0.5 es un baseline, no un óptimo universal.
