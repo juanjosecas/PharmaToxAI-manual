@@ -158,3 +158,43 @@ plt.show()
 ~~~
 
 Para endpoints categóricos sustituir por `sns.countplot`. Comparar también scaffolds compartidos y similitud máxima train–test; una distribución similar del endpoint no demuestra independencia química.
+
+## Benchmark repetido de splits
+
+Entrada: df curado, índice único, SMILES_clean, Scaffold, Activity y lista descriptor_cols de características numéricas calculadas sin ajuste global. Comparación descriptiva de protocolos, no selección de un split por su mejor resultado.
+
+~~~python
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, r2_score
+from pharmatoxai.splitting import random_split, stratified_split, scaffold_split
+
+rows = []
+assignments = []
+for seed in [42, 43, 44, 45, 46]:
+    for name, fn, kwargs in [
+        ("random", random_split, {}),
+        ("stratified", stratified_split, {"target_col": "Activity", "n_bins": 5}),
+        ("scaffold", scaffold_split, {"scaffold_col": "Scaffold", "smiles_col": "SMILES_clean"}),
+    ]:
+        _, _, tr, te = fn(df, test_size=0.2, random_state=seed, **kwargs)
+        assert set(tr.index).isdisjoint(te.index)
+        assert set(tr.SMILES_clean).isdisjoint(te.SMILES_clean)
+        assert len(tr) + len(te) == len(df)
+        model = make_pipeline(SimpleImputer(strategy="median"),
+                              RandomForestRegressor(n_estimators=200, random_state=seed, n_jobs=1))
+        model.fit(tr[descriptor_cols], tr.Activity)
+        pred = model.predict(te[descriptor_cols])
+        rows.append(dict(split=name, seed=seed, n_test=len(te),
+                         MAE=mean_absolute_error(te.Activity, pred), R2=r2_score(te.Activity, pred)))
+        for label, part in [("train", tr), ("test", te)]:
+            assignments.extend(dict(id=i, split=name, seed=seed, partition=label) for i in part.index)
+results = pd.DataFrame(rows)
+print(results.groupby("split")[["MAE", "R2", "n_test"]].agg(["mean", "std"]))
+results.to_csv("split_metrics.csv", index=False)
+pd.DataFrame(assignments).to_csv("split_assignments.csv", index=False)
+~~~
+
+Si falla estratificación por bins pequeños, registrar el fallo y revisar diseño. Las semillas no constituyen réplicas independientes. Comparar además similitud máxima train-test y distribución del endpoint.
