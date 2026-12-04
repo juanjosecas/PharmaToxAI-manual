@@ -36,7 +36,7 @@ report = generate_qmrf_report(
 export_qmrf(report, "outputs/qmrf.json")
 ~~~
 
-`generate_qmrf_report` también admite resumen de datos, SHAP y dominio de aplicabilidad. Algunos indicadores `oecd_principles` se completan mediante **presencia de argumentos** y no constituyen una auditoría de cumplimiento científico o regulatorio. En particular, `unambiguous_algorithm=True` no significa que el método haya sido validado por una autoridad.
+`generate_qmrf_report` también admite resumen de datos, SHAP y dominio de aplicabilidad. Desde la revisión a5d4a3e, `oecd_principles` contiene estados `missing_evidence` o `review_required` y campos faltantes por criterio. La presencia de evidencia no certifica cumplimiento científico o regulatorio.
 
 ## Completar manualmente
 
@@ -45,3 +45,14 @@ Registrar protocolo y calidad de las mediciones, unidad, tratamiento de replicad
 Para documentación en Word existe `generate_word_report`; necesita `python-docx` y una estructura de datos compatible. No confundir el generador de JSON con un validador automático OECD.
 
 **Fuentes:** [generate_qmrf.py](https://github.com/juanjosecas/PharmaToxAI/blob/main/src/pharmatoxai/generate_qmrf.py) y [documentación QMRF](https://github.com/juanjosecas/PharmaToxAI/blob/main/docs/OECD_QSAR_REPORTS.md).
+
+## Ejemplo: inspección de evidencia faltante
+
+~~~python
+from pharmatoxai.reporting_evidence import assess_evidence
+
+for principle, item in assess_evidence(report).items():
+    print(principle, item["status"], item["missing"])
+~~~
+
+El argumento evidence de generate_qmrf_report permite aportar referencias verificables. ad_artifacts y ad_thresholds deben suministrarse juntos si se reutiliza AD persistido. Véase [QPRF, QRRF y exportación](../tutoriales/08-evidencia-regulatoria.md).
